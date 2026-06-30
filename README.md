@@ -1,43 +1,45 @@
 # whatsapp-mcp
 
-MCP local que conecta o WhatsApp ao Claude. Usa o protocolo oficial Multidevice do WhatsApp (o mesmo do WhatsApp Web) — sem modificar o app, com criptografia preservada.
-
-## Pré-requisitos
-
-- **Node.js 18+** instalado
-- WhatsApp no celular (conta pessoal)
-
-## Instalação
-
-```bash
-cd whatsapp-mcp
-npm install
-```
+MCP local que conecta o WhatsApp ao Claude via QR code.  
+Usa o protocolo oficial Multidevice (o mesmo do WhatsApp Web) — sem modificar o app, criptografia preservada.
 
 ---
 
-## 1. Parear o celular (primeira vez)
+## Instalação rápida
+
+### 1. Pré-requisitos
+
+- [Node.js 18+](https://nodejs.org) instalado
+- WhatsApp no celular
+
+### 2. Clonar e instalar
+
+```bash
+git clone https://github.com/PedroSodrr10/mcp-whatsapp-claude.git
+cd mcp-whatsapp-claude
+npm install
+```
+
+### 3. Parear o celular (única vez por computador)
 
 ```bash
 npm run pair
 ```
 
-Uma página vai abrir em `http://localhost:3000` com o QR code.
+Uma página vai abrir automaticamente em `http://localhost:3000` com o QR code.
 
 No celular:
 1. Abra o **WhatsApp**
-2. Toque em **Dispositivos vinculados**
+2. Toque em **⋮ → Dispositivos vinculados**
 3. Toque em **Vincular dispositivo**
-4. Escaneie o QR code
+4. Aponte a câmera para o QR code
 
-A página mostrará "Conectado!" quando o pareamento for concluído.  
-A sessão é salva na pasta `session/` — não é necessário repetir este passo.
+A página mostrará **"Conectado!"** quando terminar.  
+A sessão fica salva em `session/` — não é preciso repetir este passo.
 
----
+### 4. Registrar no Claude
 
-## 2. Registrar no Claude
-
-Adicione ao `.mcp.json` do seu projeto ou configuração do Claude:
+Adicione o bloco abaixo ao `.mcp.json` do seu projeto (ou à configuração global do Claude):
 
 ```json
 {
@@ -45,15 +47,16 @@ Adicione ao `.mcp.json` do seu projeto ou configuração do Claude:
     "whatsapp": {
       "type": "stdio",
       "command": "node",
-      "args": ["C:/Users/SEU_USUARIO/Desktop/whatsapp-mcp/index.js"]
+      "args": ["C:/CAMINHO/PARA/mcp-whatsapp-claude/index.js"]
     }
   }
 }
 ```
 
-> Use o caminho absoluto desta pasta. No Windows, barras normais `/` funcionam.
+> Substitua `C:/CAMINHO/PARA/` pelo caminho real onde você clonou o repositório.  
+> No Windows, tanto `/` quanto `\\` funcionam no JSON.
 
-Reinicie o Claude — as ferramentas do WhatsApp estarão disponíveis.
+Reinicie o Claude — as ferramentas do WhatsApp aparecerão automaticamente.
 
 ---
 
@@ -63,29 +66,34 @@ Reinicie o Claude — as ferramentas do WhatsApp estarão disponíveis.
 |---|---|
 | `list_chats` | Lista conversas recentes |
 | `list_contacts` | Lista contatos da agenda |
-| `get_messages` | Mensagens de um chat específico |
+| `get_messages` | Mensagens de um chat (use `list_chats` para obter o ID) |
 | `search_messages` | Busca por palavra-chave no histórico local |
-| `send_message` | Envia mensagem 1:1 (com rate limiter) |
+| `send_message` | Envia mensagem 1:1 com rate limiter automático |
 | `get_contact_info` | Nome e JID de um número |
 
 ---
 
 ## Limites de envio (anti-ban)
 
-O MCP bloqueia automaticamente envios acima destes limites:
+O MCP bloqueia automaticamente qualquer envio acima destes limites:
 
 - Máximo **5 mensagens por minuto**
 - Máximo **100 mensagens por dia**
-- Apenas **1:1** — sem listas de transmissão, sem massa
+- Apenas **1:1** — sem listas de transmissão, sem disparo em massa
 
 ---
 
 ## Mover para outro computador
 
-1. Clone o repo (ou copie a pasta)
-2. `npm install`
-3. Copie a pasta `session/` para não repetir o QR — ou rode `npm run pair` de novo
-4. Atualize o caminho no `.mcp.json`
+```bash
+git clone https://github.com/PedroSodrr10/mcp-whatsapp-claude.git
+cd mcp-whatsapp-claude
+npm install
+```
+
+- **Copie a pasta `session/`** do computador anterior para não repetir o QR.
+- Ou rode `npm run pair` de novo para parear do zero.
+- Atualize o caminho no `.mcp.json`.
 
 ---
 
@@ -93,7 +101,24 @@ O MCP bloqueia automaticamente envios acima destes limites:
 
 | Problema | Solução |
 |---|---|
-| QR não aparece | Verifique se a porta 3000 está livre |
+| Página não abre | Acesse `http://localhost:3000` manualmente no navegador |
+| QR expira antes de escanear | Recarregue a página — um novo QR é gerado |
 | "Sessão não encontrada" | Execute `npm run pair` primeiro |
-| Sessão expirada | Apague a pasta `session/` e repita o pareamento |
-| Claude não encontra as ferramentas | Verifique o caminho absoluto no `.mcp.json` e reinicie |
+| Sessão expirada / desconectado | Apague `session/` e execute `npm run pair` de novo |
+| Claude não vê as ferramentas | Verifique o caminho absoluto no `.mcp.json` e reinicie o Claude |
+
+---
+
+## Estrutura do projeto
+
+```
+mcp-whatsapp-claude/
+├── index.js          ← entrada do MCP (Claude chama este arquivo)
+├── pair.js           ← pareamento via QR na web (rodar uma vez)
+├── src/
+│   ├── client.js     ← conexão com WhatsApp via Baileys
+│   ├── tools.js      ← ferramentas expostas ao Claude
+│   └── rate-limiter.js  ← proteção anti-ban
+├── session/          ← credenciais (criado automaticamente, não vai ao git)
+└── mcp-config-example.json  ← snippet pronto para o .mcp.json
+```
