@@ -1,0 +1,7 @@
+{
+  "whatsapp": {
+    "type": "stdio",
+    "command": "node",
+    "args": ["CAMINHO_ABSOLUTO_AQUI/whatsapp-mcp/index.js"]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "whatsapp-mcp",
+  "version": "0.1.0",
+  "description": "MCP local para WhatsApp — conecta o Claude ao WhatsApp via QR",
+  "type": "module",
+  "scripts": {
+    "pair": "node pair.js",
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "@whiskeysockets/baileys": "^6.7.18",
+    "pino": "^9.7.0",
+    "qrcode": "^1.5.4"
+  }
+}
