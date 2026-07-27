@@ -208,8 +208,14 @@ server.listen(PORT, async () => {
   console.log(`\nPágina de pareamento: ${url}`);
   console.log('Abrindo no navegador...\n');
 
-  // Abre o browser (Windows)
-  exec(`start ${url}`);
+  // Abre o browser no SO em uso. Falha aqui nunca é fatal: a página continua
+  // acessível na URL impressa acima, basta o usuário abrir na mão.
+  const abridor = process.platform === 'darwin' ? 'open'
+    : process.platform === 'win32' ? 'start ""'
+    : 'xdg-open';
+  exec(`${abridor} ${url}`, (err) => {
+    if (err) console.log(`Não consegui abrir o navegador sozinho — acesse ${url} manualmente.`);
+  });
 
   // Inicia o cliente WhatsApp
   await createClient({
