@@ -78,12 +78,19 @@ export function getTools() {
   ];
 }
 
-export async function handleTool(name, args = {}, { sock, store }) {
-  if (!sock) {
+export async function handleTool(name, args = {}, conn) {
+  if (conn.needsPairing) {
     return {
-      content: [{ type: 'text', text: 'WhatsApp não conectado. Execute: npm run pair' }]
+      content: [{ type: 'text', text: 'WhatsApp não pareado. Execute: npm run pair' }]
     };
   }
+  if (!conn.isConnected || !conn.sock) {
+    return {
+      content: [{ type: 'text', text: 'WhatsApp ainda conectando, tente de novo em alguns segundos.' }]
+    };
+  }
+
+  const { sock, store } = conn;
 
   try {
     switch (name) {

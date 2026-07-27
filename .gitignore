@@ -1,4 +1,9 @@
 node_modules/
+
+# Sessao pareada = CREDENCIAL. Nunca versionar.
+# O padrao cobre session/ e qualquer variante (session_backup_*, session_expired_*):
+# copias manuais de backup carregam as mesmas chaves do Baileys.
 session/
+session*
 *.bak
 .env

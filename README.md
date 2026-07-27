@@ -104,7 +104,8 @@ npm install
 | Página não abre | Acesse `http://localhost:3000` manualmente no navegador |
 | QR expira antes de escanear | Recarregue a página — um novo QR é gerado |
 | "Sessão não encontrada" | Execute `npm run pair` primeiro |
-| Sessão expirada / desconectado | Apague `session/` e execute `npm run pair` de novo |
+| Conexão caiu no meio do uso | Normal — reconecta sozinho em alguns segundos (backoff automático) |
+| "Sessão expirada" (WhatsApp deslogou de vez) | Apague `session/` e execute `npm run pair` de novo |
 | Claude não vê as ferramentas | Verifique o caminho absoluto no `.mcp.json` e reinicie o Claude |
 
 ---
